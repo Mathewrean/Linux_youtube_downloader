@@ -1,0 +1,6 @@
+PyQt6
+pytube
+pyinstaller
+requests
+Pillow
+yt-dlp
