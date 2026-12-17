@@ -80,6 +80,7 @@ class MainWindow(QMainWindow):
 
         self.busy = False
         self.threadpool = QThreadPool()
+        self.worker_signals = None
 
         # UI Elements
         self.input = QLineEdit()
@@ -171,6 +172,8 @@ class MainWindow(QMainWindow):
         worker.signals.error.connect(self.show_error)
         worker.signals.status.connect(self.status.setText)
         worker.signals.finished.connect(self.end_job)
+        # QRunnable can be freed before queued Qt signals reach the window.
+        self.worker_signals = worker.signals
         self.threadpool.start(worker)
 
     def clear_results(self):
@@ -269,6 +272,8 @@ class MainWindow(QMainWindow):
         worker.signals.finished.connect(self.end_job)
         worker.signals.error.connect(self.show_error)
         worker.signals.status.connect(self.status.setText)
+        # QRunnable can be freed before queued Qt signals reach the window.
+        self.worker_signals = worker.signals
         self.threadpool.start(worker)
 
     def update_progress(self, percent):
@@ -282,6 +287,7 @@ class MainWindow(QMainWindow):
 
     @pyqtSlot()
     def end_job(self):
+        self.worker_signals = None
         self.progress_bar.setVisible(False)
         self.set_busy(False)
 
